@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutuyu Aç - Çıkarma Oyunu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            touch-action: manipulation;
+            background: #fde68a; /* Açık Sarı */
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%); /* Altın Sarısı Gradyan */
+        }
+        .box {
+            color: white;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            padding-top: 2.5rem;
+            box-shadow: 0 5px 0 0 rgba(0,0,0,0.2);
+        }
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 0 0 rgba(0,0,0,0.2);
+        }
+        .box:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 0 rgba(0,0,0,0.2);
+        }
+        .box-number {
+            position: absolute;
+            top: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 9999px;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+            border: 3px solid white;
+        }
+        .box-opened {
+            background-color: #9ca3af !important;
+            cursor: not-allowed;
+            box-shadow: 0 5px 0 0 #4b5563;
+        }
+        .question-screen {
+            background-color: rgba(0,0,0,0.7);
+        }
+        .notebook-frame {
+            background-color: #4a4a4a; /* Koyu Gri Çerçeve */
+            border-radius: 1.5rem;
+            padding: 1rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .notebook-page {
+            background-color: #fff;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            background-image: linear-gradient(#e0f2fe 1px, transparent 1px);
+            background-size: 100% 2.5rem;
+            background-position-y: 5rem;
+        }
+        .notebook-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 2.5rem;
+            width: 2px;
+            height: 100%;
+            background-color: #fca5a5; /* Kırmızı Çizgi */
+        }
+        .option-button {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 9999px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-button:hover {
+            border-color: #cbd5e1;
+            background-color: #f1f5f9;
+        }
+        .option-letter {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="w-full max-w-lg mx-auto">
+        <div id="box-selection-screen">
+            <div class="grid grid-cols-4 gap-4 md:gap-6">
+                <!-- Kutular buraya eklenecek -->
+            </div>
+        </div>
+
+        <div id="question-screen" class="hidden fixed inset-0 question-screen flex items-center justify-center p-4 z-10">
+             <div class="notebook-frame w-full max-w-sm mx-auto">
+                <div class="notebook-page">
+                    <div class="flex justify-between items-center mb-6">
+                        <div id="lives" class="flex space-x-1"></div>
+                        <div id="question-counter" class="font-bold text-gray-500 bg-gray-200 px-4 py-1 rounded-full text-sm"></div>
+                    </div>
+                    <div class="text-center min-h-[10rem] flex items-center justify-center mb-6">
+                         <div id="question-container" class="font-bold text-5xl text-gray-800 space-y-1"></div>
+                    </div>
+                    <div id="options-container" class="grid grid-cols-1 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="feedback-message" class="hidden fixed inset-0 m-auto w-64 h-24 flex items-center justify-center rounded-2xl text-white text-3xl font-bold transition-opacity duration-300 z-20"></div>
+
+    <div id="game-over-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-20">
+        <div class="bg-white rounded-2xl shadow-lg p-8 text-center space-y-6 w-full max-w-sm">
+            <h2 class="text-3xl font-bold text-gray-800">Oyun Bitti!</h2>
+            <p class="text-xl text-gray-600">Toplam Puanın: <span id="final-score" class="font-bold text-indigo-600">0</span></p>
+            <button id="restart-button" class="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-indigo-700 transition-transform transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                Yeniden Oyna
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const boxSelectionScreen = document.getElementById('box-selection-screen');
+            const questionScreen = document.getElementById('question-screen');
+            const livesContainer = document.getElementById('lives');
+            const questionCounter = document.getElementById('question-counter');
+            const optionsContainer = document.getElementById('options-container');
+            const gameOverModal = document.getElementById('game-over-modal');
+            const finalScoreEl = document.getElementById('final-score');
+            const restartButton = document.getElementById('restart-button');
+            const feedbackMessage = document.getElementById('feedback-message');
+            const questionContainer = document.getElementById('question-container');
+
+            const TOTAL_QUESTIONS = 16;
+            const MAX_LIVES = 4;
+            let questions = [];
+            let openedBoxes = 0;
+            let lives = MAX_LIVES;
+            let score = 0;
+            let isAnswerable = true;
+
+            const predefinedQuestions = [
+                { num1: 176, num2: 106 }, { num1: 938, num2: 426 }, { num1: 222, num2: 112 },
+                { num1: 465, num2: 332 }, { num1: 196, num2: 185 }, { num1: 437, num2: 216 },
+                { num1: 325, num2: 301 }, { num1: 838, num2: 414 }, { num1: 444, num2: 211 },
+                { num1: 685, num2: 652 }, { num1: 966, num2: 506 }, { num1: 599, num2: 585 },
+                { num1: 556, num2: 424 }, { num1: 662, num2: 522 }, { num1: 786, num2: 122 },
+                { num1: 258, num2: 222 }
+            ];
+
+            function generateOptions(correctAnswer) {
+                const options = new Set([correctAnswer]);
+                while (options.size < 3) {
+                    const deviation = (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1) * (Math.random() < 0.5 ? 1 : 10);
+                    const newOption = correctAnswer + deviation;
+                    if (newOption >= 0 && !options.has(newOption)) options.add(newOption);
+                }
+                return Array.from(options).sort(() => Math.random() - 0.5);
+            }
+            
+            function showFeedback(isCorrect) {
+                feedbackMessage.textContent = isCorrect ? "Doğru!" : "Yanlış!";
+                feedbackMessage.className = `fixed inset-0 m-auto w-64 h-24 flex items-center justify-center rounded-2xl text-white text-3xl font-bold transition-opacity duration-300 opacity-90 z-30 ${isCorrect ? 'bg-green-500' : 'bg-red-500'}`;
+                feedbackMessage.classList.remove('hidden');
+                setTimeout(() => feedbackMessage.classList.add('hidden'), 1000);
+            }
+
+            function createQuestions() {
+                const shuffled = [...predefinedQuestions].sort(() => 0.5 - Math.random());
+                questions = shuffled.slice(0, TOTAL_QUESTIONS).map(q => ({
+                    ...q,
+                    correctAnswer: q.num1 - q.num2,
+                    options: generateOptions(q.num1 - q.num2)
+                }));
+            }
+            
+            function displayBoxGrid() {
+                const boxGridContainer = boxSelectionScreen.querySelector('.grid');
+                boxGridContainer.innerHTML = '';
+                 const boxColors = [
+                    '#3b82f6', '#ef4444', '#10b981', '#f59e0b', 
+                    '#8b5cf6', '#ec4899', '#6366f1', '#06b6d4',
+                    '#d946ef', '#f472b6', '#34d399', '#a3e635',
+                    '#fbbf24', '#fb923c', '#a78bfa', '#22d3ee'
+                ].sort(() => 0.5 - Math.random());
+
+                for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                    const box = document.createElement('div');
+                    box.className = 'box aspect-square flex items-center justify-center text-3xl font-bold';
+                    box.dataset.index = i;
+                    box.style.backgroundColor = boxColors[i];
+                    box.innerHTML = `<div class="box-number">${i + 1}</div>`;
+                    box.addEventListener('click', handleBoxClick);
+                    boxGridContainer.appendChild(box);
+                }
+            }
+
+            function handleBoxClick(event) {
+                const box = event.currentTarget;
+                if (box.classList.contains('box-opened')) return;
+
+                const questionIndex = parseInt(box.dataset.index);
+                box.classList.add('box-opened');
+                openedBoxes++;
+                displayQuestion(questionIndex);
+            }
+
+            function displayQuestion(index) {
+                isAnswerable = true;
+                const question = questions[index];
+                
+                questionContainer.innerHTML = `
+                    <div class="w-full">
+                        <div class="inline-block text-right">
+                            <div>${question.num1}</div>
+                            <div class="flex justify-end items-center">
+                                <span>-</span><span class="ml-4">${question.num2}</span>
+                            </div>
+                            <hr class="border-gray-800 border-t-4 w-full ml-auto">
+                        </div>
+                    </div>`;
+
+                questionCounter.textContent = `Soru ${openedBoxes}/${TOTAL_QUESTIONS}`;
+                updateLives();
+
+                optionsContainer.innerHTML = '';
+                const optionColors = ['#f59e0b', '#3b82f6', '#ec4899'].sort(() => 0.5 - Math.random());
+                const optionLetters = ['A', 'B', 'C'];
+                
+                question.options.forEach((option, i) => {
+                    const button = document.createElement('button');
+                    button.dataset.answer = option;
+                    button.dataset.correct = question.correctAnswer;
+                    button.className = 'w-full text-left text-xl text-gray-700 font-semibold option-button';
+                    button.innerHTML = `
+                        <span class="option-letter" style="background-color: ${optionColors[i]}">${optionLetters[i]}</span>
+                        <span>${option}</span>
+                    `;
+                    button.addEventListener('click', handleOptionClick);
+                    optionsContainer.appendChild(button);
+                });
+                
+                questionScreen.classList.remove('hidden');
+            }
+
+            function updateLives() {
+                livesContainer.innerHTML = '';
+                for (let i = 0; i < MAX_LIVES; i++) {
+                    const heart = document.createElement('span');
+                    heart.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 transition-all duration-300 ${i < lives ? 'text-red-500 drop-shadow' : 'text-gray-300'}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>`;
+                    livesContainer.appendChild(heart);
+                }
+            }
+
+            function handleOptionClick(event) {
+                if (!isAnswerable) return;
+                isAnswerable = false;
+
+                const selectedButton = event.currentTarget;
+                const selectedAnswer = parseInt(selectedButton.dataset.answer);
+                const correctAnswer = parseInt(selectedButton.dataset.correct);
+                
+                Array.from(optionsContainer.children).forEach(btn => {
+                    btn.disabled = true;
+                    if (parseInt(btn.dataset.answer) !== correctAnswer) {
+                         btn.classList.add('opacity-50');
+                    } else {
+                        btn.style.borderColor = '#4ade80'; // Yeşil doğru cevap kenarlığı
+                        btn.classList.add('bg-green-50');
+                    }
+                });
+
+                if (selectedAnswer === correctAnswer) {
+                    score += 10;
+                    showFeedback(true);
+                } else {
+                    lives--;
+                    selectedButton.style.borderColor = '#f87171'; // Kırmızı yanlış cevap kenarlığı
+                    selectedButton.classList.add('bg-red-50');
+                    updateLives();
+                    showFeedback(false);
+                }
+
+                setTimeout(() => {
+                    questionScreen.classList.add('hidden');
+                    if (lives <= 0 || openedBoxes === TOTAL_QUESTIONS) {
+                        endGame();
+                    }
+                }, 1500);
+            }
+
+            function endGame() {
+                finalScoreEl.textContent = score;
+                gameOverModal.classList.remove('hidden');
+            }
+
+            function startGame() {
+                openedBoxes = 0;
+                lives = MAX_LIVES;
+                score = 0;
+                isAnswerable = true;
+                gameOverModal.classList.add('hidden');
+                questionScreen.classList.add('hidden');
+                
+                createQuestions();
+                displayBoxGrid();
+            }
+
+            restartButton.addEventListener('click', startGame);
+
+            startGame();
+        });
+    </script>
+</body>
+</html>
+
